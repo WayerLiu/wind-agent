@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>风机登机巡检智能辅助</title>
+  <link rel="icon" href="/static/assets/huarun-xiaofeng.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button id="btnBrandHome" class="brand-button" type="button" aria-label="返回巡检首页">
+      <span class="brand-mark">CR</span>
+      <span><strong>风机巡检工作台</strong><small>MY2.0-121</small></span>
+    </button>
+    <div class="topbar-actions">
+      <span id="taskBadge" class="badge hidden"></span>
+      <button id="btnTemplateManage" class="icon-button" type="button" title="模板管理" aria-label="模板管理">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="page-home" class="page page-wide">
+      <div id="homeEmpty" class="empty-state glass-panel">
+        <p class="eyebrow">现场巡检路线</p>
+        <h1>开始风机登机巡检</h1>
+        <p>创建任务后，检查项将按现场位置分为 6 个有序任务包。</p>
+        <div class="button-row">
+          <button id="btnHomeCreate" class="btn-primary" type="button">新建巡检任务</button>
+          <button id="btnHomeTemplate" class="btn-secondary" type="button">管理作业模板</button>
+        </div>
+      </div>
+
+      <div id="homeDashboard" class="hidden">
+        <section class="dashboard-head">
+          <div>
+            <p class="eyebrow">当前巡检任务</p>
+            <h1 id="homeTaskTitle">风机巡检</h1>
+            <p id="homeTaskMeta" class="muted"></p>
+          </div>
+          <div class="dashboard-actions">
+            <button id="btnContinue" class="btn-primary" type="button">继续巡检</button>
+            <button id="btnNewTask" class="btn-secondary" type="button">新建任务</button>
+          </div>
+        </section>
+
+        <section class="overview-strip glass-panel" aria-label="巡检任务概览">
+          <div class="overview-stat"><span>整体进度</span><strong id="overallCount">0 / 109</strong></div>
+          <div class="overview-stat"><span>异常项</span><strong id="overallAbnormal">0</strong></div>
+          <div class="overview-progress">
+            <div class="progress-track"><div id="overallProgressFill" class="progress-fill"></div></div>
+            <span id="overallProgressText">0%</span>
+          </div>
+        </section>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">巡检路线</p><h2>地点任务包</h2></div>
+          <span class="route-note">按现场移动顺序执行</span>
+        </div>
+        <div id="packageGrid" class="package-grid" aria-live="polite"></div>
+        <p id="homeStatus" class="status-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="page-upload" class="page hidden">
+      <div class="page-title-row">
+        <div><p class="eyebrow">设置</p><h1>作业模板管理</h1></div>
+        <button id="btnBackHomeFromTemplate" class="btn-secondary" type="button">返回首页</button>
+      </div>
+      <div class="glass-panel form-panel">
+        <h2>解析作业指导书</h2>
+        <p class="hint">知识源为本地 MY2.0-121 型风机作业指导书。解析不会修改原始文档。</p>
+        <button id="btnParse" class="btn-primary" type="button">解析本地文档</button>
+        <p id="parseStatus" class="status-message" aria-live="polite"></p>
+      </div>
+      <div id="previewArea" class="glass-panel preview-panel hidden">
+        <div class="preview-summary">
+          <span>阶段 <strong id="previewStages">0</strong></span>
+          <span>检查项 <strong id="previewItems">0</strong></span>
+        </div>
+        <div id="previewList" class="preview-list"></div>
+        <div class="sticky-actions">
+          <button id="btnSavePreview" class="btn-secondary" type="button">保存模板修正</button>
+          <button id="btnGotoTaskInfo" class="btn-primary" type="button">创建巡检任务</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-taskinfo" class="page hidden">
+      <div class="page-title-row">
+        <div><p class="eyebrow">任务准备</p><h1>创建巡检任务</h1></div>
+        <button id="btnBack1" class="btn-secondary" type="button">返回</button>
+      </div>
+      <div class="glass-panel form-panel">
+        <label>风机编号<input id="inputFanNo" type="text" autocomplete="off" placeholder="例如：A01"></label>
+        <label>巡检人员<input id="inputInspector" type="text" autocomplete="name" placeholder="请输入姓名"></label>
+        <label>巡检日期<input id="inputDate" type="date"></label>
+        <fieldset>
+          <legend>巡检模式</legend>
+          <label class="mode-option"><input type="radio" name="mode" value="newbie" checked><span><strong>新人模式</strong><small>严格按路线顺序，状态与必拍照检查后才能继续</small></span></label>
+          <label class="mode-option"><input type="radio" name="mode" value="veteran"><span><strong>老手模式</strong><small>可自由选择任务包，并支持阶段批量标记</small></span></label>
+        </fieldset>
+        <button id="btnStartTask" class="btn-primary btn-block" type="button">创建并进入工作台</button>
+        <p id="taskInfoStatus" class="status-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="page-exec" class="page page-exec hidden">
+      <div class="exec-heading">
+        <button id="btnExecHome" class="btn-secondary" type="button">任务包首页</button>
+        <div><p id="activePackageLocation" class="eyebrow"></p><h1 id="activePackageName">执行巡检</h1></div>
+        <span id="packageProgressText" class="package-progress-label"></span>
+      </div>
+
+      <div class="exec-layout">
+        <aside id="stageSidebar" class="stage-sidebar glass-panel"></aside>
+        <div class="exec-main">
+          <div class="progress-row">
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+            <span id="progressText">0 / 109</span>
+          </div>
+
+          <div class="voice-toolbar glass-panel">
+            <button id="btnMic" class="icon-button hidden" type="button" title="语音指令" aria-label="开始语音指令">●</button>
+            <input id="voiceTextInput" type="text" placeholder="语音不可用时，可输入“下一步”或异常描述">
+            <button id="btnVoiceText" class="btn-secondary" type="button">执行指令</button>
+          </div>
+          <p id="voiceHint" class="status-message hidden" aria-live="polite"></p>
+
+          <article id="itemCard" class="inspection-card glass-panel">
+            <div class="item-meta">
+              <span id="itemStage"></span>
+              <span id="itemSerial"></span>
+              <span id="itemPhotoTag" class="status-chip warning hidden">必拍照</span>
+            </div>
+            <h2 id="itemContent"></h2>
+            <div id="standardBox" class="standard-box">
+              <span>检查标准</span>
+              <p id="standardText"></p>
+            </div>
+            <div id="illustrationBox" class="illustration-box hidden"></div>
+
+            <div class="result-controls" aria-label="检查结果">
+              <button id="btnNormal" class="result-button normal" type="button">✓ 正常</button>
+              <button id="btnAbnormal" class="result-button abnormal" type="button">! 异常</button>
+            </div>
+            <div id="remarkBox" class="remark-box hidden">
+              <label>异常备注<textarea id="remarkInput" rows="3" placeholder="填写异常现象、位置和程度"></textarea></label>
+            </div>
+            <div id="photoBox" class="photo-box">
+              <label class="upload-button">＋ 上传现场照片<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+              <div id="photoPreviewList" class="photo-preview-list"></div>
+            </div>
+            <div id="bulkNormalBox" class="bulk-box hidden">
+              <button id="btnBulkNormal" class="btn-secondary" type="button">本阶段未检查项全部正常</button>
+            </div>
+          </article>
+
+          <div class="exec-actions">
+            <button id="btnPrev" class="btn-secondary" type="button">上一步</button>
+            <button id="btnNext" class="btn-primary" type="button">下一步</button>
+            <button id="btnFinish" class="btn-primary hidden" type="button">查看汇总</button>
+          </div>
+          <p id="execStatus" class="status-message" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-summary" class="page hidden">
+      <div class="page-title-row"><div><p class="eyebrow">巡检完成</p><h1>任务汇总</h1></div></div>
+      <div id="summaryStats" class="summary-stats"></div>
+      <div class="glass-panel"><h2>异常项记录</h2><div id="abnormalList"></div></div>
+      <div class="sticky-actions">
+        <button id="btnRestart" class="btn-secondary" type="button">返回工作台</button>
+        <button id="btnExport" class="btn-primary" type="button">下载巡检表</button>
+      </div>
+    </section>
+  </main>
+
+  <aside id="assistantDock" class="assistant-dock pet-idle" aria-label="华润小风助手">
+    <button id="assistantReopen" class="assistant-reopen hidden" type="button" aria-label="打开华润小风">小风</button>
+    <div id="assistantShell" class="assistant-shell">
+      <button id="assistantClose" class="assistant-close" type="button" title="收起助手" aria-label="收起华润小风">×</button>
+      <button id="assistantAvatar" class="assistant-avatar" type="button" aria-label="打开华润小风对话">
+        <img src="/static/assets/huarun-xiaofeng.svg" alt="华润小风像素风桌宠">
+      </button>
+      <div id="assistantBubble" class="assistant-bubble" aria-live="polite">巡检路线已就绪。</div>
+      <section id="assistantPanel" class="assistant-panel hidden">
+        <header><div><strong>华润小风</strong><small id="assistantProviderLabel">本地预设助手</small></div><button id="assistantPanelClose" class="icon-button" type="button" aria-label="关闭对话">×</button></header>
+        <div id="assistantChatLog" class="assistant-chat-log" aria-live="polite"></div>
+        <div id="assistantActions" class="assistant-actions"></div>
+        <form id="assistantForm" class="assistant-form">
+          <input id="assistantInput" type="text" autocomplete="off" placeholder="问进度、当前项或下一地点">
+          <button id="assistantSend" class="btn-primary" type="submit">发送</button>
+        </form>
+      </section>
+    </div>
+  </aside>
+</div>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/voice.js"></script>
+<script src="/static/js/camera.js"></script>
+<script src="/static/js/assistant.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

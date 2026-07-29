@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>御风枢 · 风电场多模态智慧运营系统</title>
+  <link rel="icon" href="/static/assets/huarun-xiaofeng.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/platform.css">
+  <link rel="stylesheet" href="/static/css/platform-ext.css">
+  <link rel="stylesheet" href="/static/css/linkage.css">
+  <link rel="stylesheet" href="/static/css/role-views.css">
+</head>
+<body>
+<div class="platform-app">
+  <aside class="platform-sidebar">
+    <div class="platform-brand"><div class="platform-brand-mark">御</div><div><strong>御风枢</strong><small>WINDPILOT · 智慧运营</small></div></div>
+    <nav class="platform-nav" aria-label="主导航">
+      <button data-view="twin" class="active"><i data-lucide="box"></i><span>数字孪生</span></button>
+      <button data-view="region-twin" data-role="region"><i data-lucide="boxes"></i><span>多场站数字孪生</span></button>
+      <button data-view="dq-twin" data-role="daqu"><i data-lucide="boxes"></i><span>多场站数字孪生</span></button>
+      <button data-view="dq-board" data-role="daqu"><i data-lucide="map"></i><span>大区看板</span></button>
+      <button data-view="region-ops" data-role="region"><i data-lucide="git-branch"></i><span>区域协同</span></button>
+      <button data-view="field"><i data-lucide="layout-dashboard"></i><span>场级管理</span></button>
+      <button data-view="mono"><i data-lucide="gauge"></i><span>单机监控</span></button>
+      <button data-view="ops-detail"><i data-lucide="list-tree"></i><span>测点详情</span></button>
+      <button data-view="inspection"><i data-lucide="scan-search"></i><span>智能巡检</span></button>
+      <button data-view="assistant"><i data-lucide="bot"></i><span>智能助手</span></button>
+      <button data-view="predict"><i data-lucide="activity"></i><span>预测维护</span></button>
+      <button data-view="linkage" style="display:none"><i data-lucide="share-2"></i><span>智能体联动</span></button>
+    </nav>
+    <div class="platform-sidebar-foot">御风枢 · 多模态智慧运营<br><span id="sidebarUpdated">数据更新于 --:--</span></div>
+  </aside>
+
+  <div class="platform-main">
+    <header class="platform-topbar">
+      <div class="topbar-left">
+        <select id="farmSelect" class="farm-select" aria-label="选择风电场"></select>
+        <span class="live-badge"><span class="live-dot"></span>实时数据接入中</span>
+      </div>
+      <div class="topbar-meta">
+        <span id="topbarClock" class="topbar-clock">--:--:--</span>
+        <div class="role-switcher" id="roleSwitcher">
+          <div class="role-chip" id="roleChip">
+            <span class="role-avatar"><i data-lucide="user"></i></span>
+            <span class="role-name"><span id="roleChipName">运维·赵工</span><small id="roleChipDesc">L3 风机检修专家</small></span>
+            <i data-lucide="chevron-down" class="role-caret"></i>
+          </div>
+          <div class="role-menu" id="roleMenu">
+            <div class="rm-group">大区 / 区域 · 战略协同</div>
+            <div class="role-item" data-role="daqu"><span class="ri-dot" style="--ri-color:var(--blue)"></span><span class="ri-body"><b>大区运营</b><span>全省装机 · 对标风控</span></span><i data-lucide="check" class="ri-check"></i></div>
+            <div class="role-item" data-role="region"><span class="ri-dot" style="--ri-color:var(--purple)"></span><span class="ri-body"><b>区域运营</b><span>多场站 · 检修协同</span></span><i data-lucide="check" class="ri-check"></i></div>
+            <div class="rm-group">场站 · 现场执行</div>
+            <div class="role-item" data-role="field"><span class="ri-dot" style="--ri-color:var(--green)"></span><span class="ri-body"><b>场站负责人</b><span>本场 KPI · 待办工单</span></span><i data-lucide="check" class="ri-check"></i></div>
+            <div class="role-item active" data-role="ops"><span class="ri-dot" style="--ri-color:var(--amber)"></span><span class="ri-body"><b>场站运维人员</b><span>单机测点 · 巡检消缺</span></span><i data-lucide="check" class="ri-check"></i></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="platform-content">
+      <!-- ============ 数字孪生（视频占满） ============ -->
+      <section id="view-twin" class="platform-view">
+        <div class="twin-page twin-page-full">
+          <div class="twin-center twin-center-full">
+            <div class="twin-stage" id="twinStage">
+              <!-- 用户自放：static/assets/digital_twin.mp4 -->
+              <video id="twinVideo" class="twin-video" autoplay muted loop playsinline preload="auto" src="/static/assets/digital_twin.mp4"></video>
+              <div class="twin-video-fallback" id="twinVideoFallback">视频加载中…<br>请确认 <code>static/assets/digital_twin.mp4</code> 存在</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 场级管理（无数字孪生实景） ============ -->
+      <section id="view-field" class="platform-view hidden">
+        <div class="view-heading"><div><p class="eyebrow">FIELD MANAGEMENT</p><h2 class="section-title">电场动态管理</h2><p class="desc">看板 · 巡检日历 · 任务动态 · ≥12 种数据</p></div><div style="display:flex;gap:8px"><button id="btnImportFarm" class="btn"><i data-lucide="plus"></i>导入风场</button><button id="btnFarmExport" class="btn primary"><i data-lucide="sheet"></i>导出报表</button></div></div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="field-charts">
+          <article class="panel panel-pad">
+            <div class="panel-head"><h3><i data-lucide="trending-down"></i>损失电量趋势（近30天）</h3><span class="src-note">SCADA 汇聚</span></div>
+            <div class="chart-box"><canvas id="fieldLossChart" height="120"></canvas></div>
+          </article>
+          <article class="panel panel-pad">
+            <div class="panel-head"><h3><i data-lucide="bar-chart-3"></i>历史故障类型分布</h3><span class="src-note">案例库</span></div>
+            <div id="fieldFaultBars" class="bar-chart"></div>
+          </article>
+        </div>
+        <div class="mgmt-grid">
+          <article class="panel panel-pad">
+            <div class="panel-head"><h3><i data-lucide="calendar-days"></i>巡检日历</h3><div class="calendar-head"><button id="prevMonth" aria-label="上月"><i data-lucide="chevron-left"></i></button><span id="calendarTitle" class="calendar-title"></span><button id="nextMonth" aria-label="下月"><i data-lucide="chevron-right"></i></button></div></div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+            <div id="scheduleDetail" class="schedule-detail empty">选择有标记的日期查看任务</div>
+          </article>
+          <article class="panel panel-pad">
+            <div class="panel-head"><h3><i data-lucide="list"></i>任务动态</h3><div class="filter-tabs" id="activityFilter"><button data-f="all" class="active">全部</button><button data-f="巡检">巡检</button><button data-f="故障">故障</button><button data-f="维护">维护</button></div></div>
+            <div id="activityList" class="activity-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 单机监控（28 项 · 5 个一行） ============ -->
+      <section id="view-mono" class="platform-view hidden">
+        <div class="view-heading"><div><p class="eyebrow">TURBINE MONITOR</p><h2 class="section-title">单机监控</h2><p class="desc" id="monoContext">选择风机查看详情</p></div><div style="display:flex;gap:8px;align-items:center"><select id="monoSelector" class="farm-select" aria-label="选择风机"></select><button id="btnEnterDetail" class="btn"><i data-lucide="list-tree"></i>进入详情</button><button id="btnEnterInspect" class="enter-inspect-btn btn primary"><i data-lucide="scan-search"></i>进入巡检</button></div></div>
+        <div class="mono-page">
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="wind"></i>风机结构</h3></div>
+              <div class="turbine-svg-wrap" id="turbineSvgWrap"></div>
+              <div id="partInfo" class="part-info">点击部件查看关键参数</div>
+            </article>
+            <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="gauge"></i>主仪表 8 项</h3><span id="monoStatus" class="chip"></span></div><div id="gaugeGrid" class="gauge-grid"></div></article>
+            <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="info"></i>基本信息</h3></div><div id="monoBasic" class="info-list"></div></article>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="list-tree"></i>实时运行参数 · 28 项</h3><span class="src-note">5 个一行 · 可滚动</span></div>
+              <div id="monoPointMatrix" class="point-matrix-5"></div>
+            </article>
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="line-chart"></i>历史趋势（近7天）</h3><span class="src-note">功率 / 风速 / 油温 并列</span></div>
+              <div class="trend-tri">
+                <div class="trend-mini"><div class="tm-head"><span>功率</span><b id="trendPowerLabel">—</b></div><canvas id="trendPower" height="64"></canvas></div>
+                <div class="trend-mini"><div class="tm-head"><span>风速</span><b id="trendWindLabel">—</b></div><canvas id="trendWind" height="64"></canvas></div>
+                <div class="trend-mini"><div class="tm-head"><span>油温</span><b id="trendTempLabel">—</b></div><canvas id="trendTemp" height="64"></canvas></div>
+              </div>
+            </article>
+            <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="alert-triangle"></i>历史故障记录</h3></div><div class="scrolly"><table class="fault-table"><thead><tr><th>时间</th><th>故障码</th><th>描述</th><th>级别</th><th>状态</th></tr></thead><tbody id="faultRows"></tbody></table></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 测点详情 ============ -->
+      <section id="view-ops-detail" class="platform-view hidden role-view">
+        <div class="view-heading"><div><p class="eyebrow">OPS DETAIL · 28 项</p><h2 class="section-title">单机测点详情</h2><p class="desc" id="opsDetailContext">全测点时序展开 · 近 24h 假数据</p></div><select id="opsDetailSelector" class="farm-select" aria-label="选择风机"></select></div>
+        <div class="ops-detail">
+          <article class="rv-card ops-detail-table-wrap">
+            <h4><i data-lucide="list-tree"></i>测点矩阵 · 28 项 × 近24h 时序<span class="h4-src" id="opsSrc">SCADA / 气象 / 调度</span></h4>
+            <table class="ops-detail-table">
+              <thead><tr><th>类别</th><th>测点</th><th>当前值</th><th>近 24h</th><th>来源</th></tr></thead>
+              <tbody id="opsDetailRows"></tbody>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 智能巡检 ============ -->
+      <section id="view-inspection" class="platform-view hidden">
+        <div class="view-heading"><div><p class="eyebrow">MULTIMODAL INSPECTION</p><h2 class="section-title">智能巡检</h2><p class="desc" id="inspectionContext">多模态 AI 辅助巡检</p></div><label style="color:var(--muted);font-size:9px;display:flex;gap:6px;align-items:center">风机 <select id="turbineSelector" class="farm-select"></select></label></div>
+        <div class="helmet-bar panel">
+          <div class="hb"><i data-lucide="hard-hat" style="width:14px;color:var(--green)"></i>智能安全帽 <b>已连接</b></div>
+          <div class="hb"><i data-lucide="video" style="width:14px"></i>视频流 <b>1080P · 24fps</b></div>
+          <div class="hb"><i data-lucide="battery-full" style="width:14px"></i>电量 <b>86%</b></div>
+          <div class="hb"><i data-lucide="wifi" style="width:14px"></i>信号 <b>良好</b></div>
+        </div>
+        <div class="inspect-page">
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="video"></i>实时视频流</h3><span class="chip"><span class="dot normal"></span>直播中</span></div>
+              <div class="video-stage">
+                <span class="vs-corner tl"></span><span class="vs-corner tr"></span><span class="vs-corner bl"></span><span class="vs-corner br"></span>
+                <div class="vs-scan"></div>
+                <div class="vs-rec"><span class="dot"></span>REC</div>
+                <!-- 用户自放：static/assets/smart_helmet.mp4 -->
+                <video id="helmetVideo" class="inspect-video" autoplay muted loop playsinline src="/static/assets/smart_helmet.mp4"></video>
+                <div class="vs-fallback" id="helmetVideoFallback">请将视频放到<br><code>static/assets/smart_helmet.mp4</code></div>
+                <span class="vs-label">安 全 帽 实 时 视 频 流</span>
+              </div>
+              <div class="video-actions"><button class="btn"><i data-lucide="camera"></i>一键截图</button><button class="btn"><i data-lucide="circle"></i>录制</button><label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>上传现场照片<input id="inspectPhoto" type="file" accept="image/*" hidden multiple></label></div>
+            </article>
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="brain-circuit"></i>ML 识别能力</h3></div>
+              <div id="mlList" class="ml-list"></div>
+            </article>
+          </div>
+          <div class="ai-panel">
+            <!-- 巡检工作台按钮在 AI 研判上方 -->
+            <div class="inspect-wb-slot">
+              <button id="btnOpenWorkbench" class="btn primary" style="width:100%"><i data-lucide="layout-dashboard"></i>打开巡检工作台</button>
+            </div>
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="sparkles"></i>AI 智能研判</h3></div>
+              <div id="aiResults"></div>
+              <p class="ai-disclaimer">AI 研判仅供参考，最终以现场人员判断为准</p>
+            </article>
+            <article class="panel panel-pad">
+              <div class="panel-head"><h3><i data-lucide="history"></i>历史故障关联</h3></div>
+              <div id="inspectFaults" class="alarm-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 智能助手（按角色 iframe） ============ -->
+      <section id="view-assistant" class="platform-view hidden">
+        <div class="view-heading"><div><p class="eyebrow">RAG ASSISTANT · CHATBOT</p><h2 class="section-title">智能助手</h2><p class="desc" id="assistantDesc">按角色嵌入对应 chatbot</p></div></div>
+        <div class="assistant-iframe-page">
+          <!-- 运维：已填 Dify 链接 -->
+          <div id="opsChatFrame" class="chat-placeholder has-src" style="display:none">
+            <iframe id="difyChat" src="http://localhost/chat/LKLwzKloqoaOWeiz" title="运维巡检 chatbot"></iframe>
+          </div>
+          <!-- 场长：搜 mgrChatPlaceholder 填入 src -->
+          <div id="mgrChatPlaceholder" class="chat-placeholder" style="display:none">
+            <div class="ph-hint">场站负责人 chatbot 占位<br>请在 <code>index.html</code> 搜索 <b>mgrChatPlaceholder</b>，给下方 iframe 填入 src</div>
+            <iframe src="" title="场站负责人 chatbot"></iframe>
+          </div>
+          <!-- 区域：搜 regChatPlaceholder 填入 src -->
+          <div id="regChatPlaceholder" class="chat-placeholder" style="display:none">
+            <div class="ph-hint">区域运营 chatbot 占位<br>请在 <code>index.html</code> 搜索 <b>regChatPlaceholder</b>，给下方 iframe 填入 src</div>
+            <iframe src="" title="区域运营 chatbot"></iframe>
+          </div>
+          <!-- 大区：搜 dqChatPlaceholder 填入 src -->
+          <div id="dqChatPlaceholder" class="chat-placeholder" style="display:none">
+            <div class="ph-hint">大区运营 chatbot 占位<br>请在 <code>index.html</code> 搜索 <b>dqChatPlaceholder</b>，给下方 iframe 填入 src</div>
+            <iframe src="http://localhost/chatbot/0iRHYUMVpOh5Rjms" title="大区运营 chatbot"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 预测维护（先不做改造，保留原样） ============ -->
+      <section id="view-predict" class="platform-view hidden">
+        <div class="view-heading"><div><p class="eyebrow">PREDICTIVE MAINTENANCE</p><h2 class="section-title">预测性维护</h2><p class="desc">结合运行参数预测部件健康趋势（概念演示，模拟数据）</p></div><select id="predSelector" class="farm-select"></select></div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="heart-pulse"></i>部件健康度评估</h3></div><div id="healthGrid" class="health-grid"></div></article>
+          <div class="pred-grid">
+            <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="hourglass"></i>剩余寿命预测</h3></div><div id="rulList"></div></article>
+            <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="alert-triangle"></i>潜在故障预警</h3></div><div id="warnList" class="warn-list"></div></article>
+          </div>
+          <article class="panel panel-pad"><div class="panel-head"><h3><i data-lucide="line-chart"></i>趋势分析与预测</h3><span class="chip">实线=历史 · 虚线=预测</span></div><div class="chart-box"><canvas id="predChart" height="140"></canvas></div></article>
+        </div>
+      </section>
+
+      <!-- ============ 区域：多场站数字孪生（留空） ============ -->
+      <section id="view-region-twin" class="platform-view hidden role-view">
+        <div class="empty-twin">
+          <div>
+            <h2>多场站数字孪生</h2>
+            <p>该区域下辖场站数字孪生待接入。先留空占位，后续对接各场站孪生模型。</p>
+            <div class="et-box">REGION TWIN · PLACEHOLDER</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 区域协同（≥15 种数据） ============ -->
+      <section id="view-region-ops" class="platform-view hidden role-view">
+        <div class="view-heading"><div><p class="eyebrow">REGION COORDINATION</p><h2 class="section-title">区域检修协同</h2><p class="desc">华润电力深圳公司 · ≥15 种数据 · 折线 / 柱状对标</p></div><span class="stat-badge pending"><span class="sb-dot"></span>深圳公司 · 3 场站</span></div>
+        <div class="rv-body">
+          <div id="regKpi" class="ext-kpi-grid g5"></div>
+          <div class="rv-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+            <article class="rv-card"><h4><i data-lucide="trending-down"></i>近30天损失电量趋势<span class="h4-src">regionMetrics</span></h4><div id="regLossChart"></div></article>
+            <article class="rv-card"><h4><i data-lucide="trending-up"></i>近30天可利用率趋势<span class="h4-src">regionMetrics</span></h4><div id="regAvailChart"></div></article>
+          </div>
+          <div class="rv-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+            <article class="rv-card"><h4><i data-lucide="bar-chart-3"></i>各场站发电对标<span class="h4-src">万kWh</span></h4><div id="regGenBars" class="bar-chart"></div></article>
+            <article class="rv-card"><h4><i data-lucide="package"></i>各场站备件库存<span class="h4-src">件数</span></h4><div id="regSpareBars" class="bar-chart"></div></article>
+          </div>
+          <div class="rv-grid" style="grid-template-columns:1.1fr .9fr">
+            <article class="rv-card"><h4><i data-lucide="calendar-range"></i>检修计划 / 工单 / 告警<span class="h4-src">派生</span></h4><div id="regExtra"></div></article>
+            <article class="rv-card"><h4><i data-lucide="users"></i>人员排班 & 备件明细<span class="h4-src">crew / spare</span></h4><div id="regCrew" class="crew-list"></div><div id="regStock" style="margin-top:8px"></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 大区：多场站数字孪生（留空） ============ -->
+      <section id="view-dq-twin" class="platform-view hidden role-view">
+        <div class="empty-twin">
+          <div>
+            <h2>多场站数字孪生</h2>
+            <p>大区下辖场站数字孪生待接入。先留空占位，后续对接各区域公司孪生汇聚。</p>
+            <div class="et-box">DAQU TWIN · PLACEHOLDER</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 大区看板（≥15 种数据） ============ -->
+      <section id="view-dq-board" class="platform-view hidden role-view">
+        <div class="view-heading"><div><p class="eyebrow">GROUP OPERATION</p><h2 class="section-title">大区战略驾驶舱</h2><p class="desc">≥15 种数据 · 对标 / TOP10 / 趋势</p></div><span class="stat-badge normal"><span class="sb-dot"></span>数据源 · 省调 / SCADA 汇聚</span></div>
+        <div class="rv-body">
+          <div id="daqKpi" class="ext-kpi-grid g5"></div>
+          <article class="rv-card" style="margin-bottom:8px"><h4><i data-lucide="building-2"></i>区域公司列表<span class="h4-src">华南大区</span></h4><div id="dqCompanies" class="company-chips"></div></article>
+          <div class="rv-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+            <article class="rv-card"><h4><i data-lucide="trending-up"></i>大区近30天发电趋势<span class="h4-src">万kWh</span></h4><div id="daqGenChart"></div></article>
+            <article class="rv-card"><h4><i data-lucide="shield-check"></i>大区近30天可利用率<span class="h4-src">%</span></h4><div id="daqAvailChart"></div></article>
+          </div>
+          <div class="rv-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+            <article class="rv-card"><h4><i data-lucide="bar-chart-3"></i>各区域公司产能对标<span class="h4-src">MW</span></h4><div id="daqCapBars" class="bar-chart"></div></article>
+            <article class="rv-card"><h4><i data-lucide="award"></i>各区域公司对标排名<span class="h4-src">可利用率</span></h4><div id="daqRank"></div></article>
+          </div>
+          <article class="rv-card"><h4><i data-lucide="alert-octagon"></i>TOP10 风险风机<span class="h4-src">B03 居首 · 齿轮箱预警</span></h4><div id="daqRisk"></div></article>
+        </div>
+      </section>
+
+      <!-- ============ 智能体联动（跳过改造，隐藏入口） ============ -->
+      <section id="view-linkage" class="platform-view hidden linkage-page">
+        <div class="linkage-head">
+          <div><h2><i data-lucide="share-2"></i>智能体联动 · A2A 协同</h2><div class="lk-sub">3 号机齿轮箱预警：L1 感知 → L2 上传 → L3 研判 → L4 决策执行</div></div>
+          <button class="lk-btn" id="lkReplay"><i data-lucide="play"></i>重播联动</button>
+        </div>
+        <div class="linkage-stage" id="linkageStage">
+          <svg class="lk-canvas" id="lkCanvas" preserveAspectRatio="none"></svg>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 巡检工作台模态（iframe，非新 tab） -->
+<div id="workbenchMask" class="wb-mask hidden">
+  <div class="wb-modal">
+    <div class="wb-head"><span><i data-lucide="layout-dashboard"></i> 巡检工作台</span><button id="wbClose" aria-label="关闭">×</button></div>
+    <iframe id="workbenchFrame" src="/static/inspection.html" title="巡检工作台"></iframe>
+  </div>
+</div>
+
+<div class="pet-dock"><button id="petAvatar" class="pet-avatar" aria-label="打开智能助手"><i data-lucide="bot"></i></button></div>
+
+<div id="importModal" class="modal-mask hidden">
+  <div class="panel panel-pad modal">
+    <div class="m-head"><h3 style="font-size:12px">导入新风场</h3><button id="importClose" aria-label="关闭">×</button></div>
+    <label>风场名称<input id="impName" placeholder="例如：华润阳江海上风电场"></label>
+    <label>所在区域<input id="impLoc" placeholder="例如：广东·阳江"></label>
+    <label>总装机容量 (MW)<input id="impCap" type="number" value="20"></label>
+    <label>风机数量<input id="impCount" type="number" value="10"></label>
+    <label>机型配置<select id="impModel"><option>明阳 MY2.0-121</option><option>金风 GW150-2.5MW</option><option>远景 EN-156/3.0</option></select></label>
+    <button id="impSubmit" class="btn primary" style="width:100%">创建并切换</button>
+  </div>
+</div>
+
+<script src="/static/vendor/lucide.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/dify-config.js"></script>
+<script src="/static/js/wind-farm-data.js"></script>
+<script src="/static/js/data-ext.js"></script>
+<script src="/static/js/platform.js"></script>
+<script src="/static/js/assistant-ext.js"></script>
+<script src="/static/js/platform-ext.js"></script>
+<script src="/static/js/linkage.js"></script>
+</body>
+</html>

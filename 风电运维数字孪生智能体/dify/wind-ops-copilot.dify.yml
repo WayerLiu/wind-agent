@@ -1,0 +1,398 @@
+version: "0.6.0"
+kind: app
+app:
+  name: "风电运维研判副驾驶"
+  mode: advanced-chat
+  icon: "🌬️"
+  icon_background: "#E0F2FE"
+  icon_type: emoji
+  description: "收敛风机告警，检索手册与历史工单，输出候选根因、安全闸门和工单草稿。"
+  use_icon_as_answer_icon: false
+dependencies: []
+workflow:
+  environment_variables: []
+  conversation_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: "请描述机组异常，并补充告警、测点和作业上下文。我会给出有证据的研判与安全检查单，不会直接控制机组。"
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+      - "齿轮箱油温和振动同时升高，应先检查什么？"
+      - "帮我把这批 SCADA 告警收敛成候选根因。"
+      - "根据研判结果生成一份检修工单草稿。"
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+      - id: "start-normalize"
+        source: "start"
+        sourceHandle: source
+        target: "normalize"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: start
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: "normalize-diagnose"
+        source: "normalize"
+        sourceHandle: source
+        target: "diagnose"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: http-request
+          isInIteration: false
+          isInLoop: false
+      - id: "normalize-retrieve"
+        source: "normalize"
+        sourceHandle: source
+        target: "retrieve"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: knowledge-retrieval
+          isInIteration: false
+          isInLoop: false
+      - id: "diagnose-judge"
+        source: "diagnose"
+        sourceHandle: source
+        target: "judge"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: http-request
+          targetType: llm
+          isInIteration: false
+          isInLoop: false
+      - id: "retrieve-judge"
+        source: "retrieve"
+        sourceHandle: source
+        target: "judge"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: knowledge-retrieval
+          targetType: llm
+          isInIteration: false
+          isInLoop: false
+      - id: "judge-answer"
+        source: "judge"
+        sourceHandle: source
+        target: "answer"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: llm
+          targetType: answer
+          isInIteration: false
+          isInLoop: false
+    nodes:
+      - id: "start"
+        type: custom
+        position: { x: 80, y: 300 }
+        positionAbsolute: { x: 80, y: 300 }
+        width: 244
+        height: 380
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: start
+          title: "输入机组上下文"
+          desc: "自然语言问题使用聊天输入框；结构化字段用于诊断和审计。"
+          variables:
+            - variable: turbine_id
+              label: "机组编号"
+              type: text-input
+              required: true
+              max_length: 100
+              options: []
+            - variable: site_id
+              label: "场站编号"
+              type: text-input
+              required: false
+              max_length: 100
+              options: []
+            - variable: turbine_model
+              label: "机型"
+              type: text-input
+              required: false
+              max_length: 100
+              options: []
+            - variable: event_timestamp
+              label: "事件时间（ISO 8601）"
+              type: text-input
+              required: false
+              max_length: 100
+              options: []
+            - variable: alarm_payload
+              label: "告警 JSON 数组"
+              type: paragraph
+              required: false
+              max_length: 20000
+              options: []
+            - variable: telemetry_payload
+              label: "测点 JSON 对象"
+              type: paragraph
+              required: false
+              max_length: 20000
+              options: []
+            - variable: maintenance_history
+              label: "历史工单 JSON 数组"
+              type: paragraph
+              required: false
+              max_length: 20000
+              options: []
+            - variable: work_context
+              label: "作业上下文 JSON 对象"
+              type: paragraph
+              required: false
+              max_length: 10000
+              options: []
+      - id: "normalize"
+        type: custom
+        position: { x: 390, y: 300 }
+        positionAbsolute: { x: 390, y: 300 }
+        width: 244
+        height: 210
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: code
+          title: "校验与标准化输入"
+          desc: "安全解析 JSON，生成诊断请求和知识检索词。"
+          code_language: python3
+          variables:
+            - variable: query
+              value_selector: ["sys", "query"]
+            - variable: turbine_id
+              value_selector: ["start", "turbine_id"]
+            - variable: site_id
+              value_selector: ["start", "site_id"]
+            - variable: turbine_model
+              value_selector: ["start", "turbine_model"]
+            - variable: event_timestamp
+              value_selector: ["start", "event_timestamp"]
+            - variable: alarm_payload
+              value_selector: ["start", "alarm_payload"]
+            - variable: telemetry_payload
+              value_selector: ["start", "telemetry_payload"]
+            - variable: maintenance_history
+              value_selector: ["start", "maintenance_history"]
+            - variable: work_context
+              value_selector: ["start", "work_context"]
+          code: |
+            import json
+
+            def parse_json(value, expected_type, default):
+                if isinstance(value, expected_type):
+                    return value
+                if not isinstance(value, str) or not value.strip():
+                    return default
+                try:
+                    parsed = json.loads(value)
+                except json.JSONDecodeError:
+                    return default
+                return parsed if isinstance(parsed, expected_type) else default
+
+            def main(query, turbine_id, site_id, turbine_model, event_timestamp,
+                     alarm_payload, telemetry_payload, maintenance_history, work_context):
+                alarms = parse_json(alarm_payload, list, [])
+                telemetry = parse_json(telemetry_payload, dict, {})
+                history = parse_json(maintenance_history, list, [])
+                work = parse_json(work_context, dict, {})
+                request = {
+                    "turbine_id": turbine_id or "",
+                    "site_id": site_id or "",
+                    "turbine_model": turbine_model or "",
+                    "timestamp": event_timestamp or "",
+                    "user_query": query or "",
+                    "alarms": alarms,
+                    "telemetry": telemetry,
+                    "maintenance_history": history,
+                    "work_context": work,
+                }
+                alarm_terms = " ".join(
+                    str(item.get("code") or item.get("text") or "") if isinstance(item, dict) else str(item)
+                    for item in alarms[:20]
+                )
+                retrieval_query = " ".join(
+                    item for item in [query, turbine_model, turbine_id, alarm_terms] if item
+                )[:2000]
+                return {
+                    "request_body": json.dumps(request, ensure_ascii=False),
+                    "retrieval_query": retrieval_query or "风电机组运维告警排查安全规程",
+                    "input_warnings": "；".join(
+                        warning for warning in [
+                            "告警为空" if not alarms else "",
+                            "测点为空" if not telemetry else "",
+                            "机型为空" if not turbine_model else "",
+                        ] if warning
+                    ),
+                }
+          outputs:
+            request_body:
+              type: string
+              children: null
+            retrieval_query:
+              type: string
+              children: null
+            input_warnings:
+              type: string
+              children: null
+      - id: "diagnose"
+        type: custom
+        position: { x: 700, y: 180 }
+        positionAbsolute: { x: 700, y: 180 }
+        width: 244
+        height: 220
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: http-request
+          title: "调用诊断规则服务"
+          desc: "将此 URL 改为 Dify 可访问的内网地址。"
+          method: post
+          url: "http://wind-ops-twin:8090/api/v1/diagnose"
+          headers: "Content-Type:application/json"
+          params: ""
+          body:
+            type: raw-text
+            data:
+              - type: text
+                value: "{{#normalize.request_body#}}"
+          authorization:
+            type: no-auth
+            config: null
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 30
+            max_write_timeout: 10
+          ssl_verify: true
+          variables:
+            - variable: request_body
+              value_selector: ["normalize", "request_body"]
+      - id: "retrieve"
+        type: custom
+        position: { x: 700, y: 500 }
+        positionAbsolute: { x: 700, y: 500 }
+        width: 244
+        height: 170
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: knowledge-retrieval
+          title: "检索手册、规程与历史工单"
+          desc: "导入后必须替换知识库 ID，并按机型/部件/版本配置过滤。"
+          query_variable_selector: ["normalize", "retrieval_query"]
+          dataset_ids:
+            - "00000000-0000-0000-0000-000000000000"
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 8
+            score_threshold: 0.35
+            reranking_enable: false
+            reranking_mode: weighted_score
+            weights:
+              vector_setting:
+                vector_weight: 0.7
+                embedding_provider_name: ""
+                embedding_model_name: ""
+              keyword_setting:
+                keyword_weight: 0.3
+      - id: "judge"
+        type: custom
+        position: { x: 1020, y: 300 }
+        positionAbsolute: { x: 1020, y: 300 }
+        width: 244
+        height: 300
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: llm
+          title: "生成运维研判"
+          desc: "导入后选择已配置的聊天模型，温度建议 0.1。"
+          model:
+            provider: ""
+            name: ""
+            mode: chat
+            completion_params:
+              temperature: 0.1
+          prompt_template:
+            - role: system
+              text: |
+                你是风电场运维研判副驾驶，不是控制系统。你不得直接写入 PLC/SCADA、修改保护定值、偏航或变桨参数，也不得代替资质人员批准复位、登高、海上登乘、带电或旋转部件作业。
+
+                只使用用户输入、规则诊断结果和知识库证据。区分“事实、规则命中、候选根因、待验证项”。不得把相关性写成已确认根因，不得编造告警码含义、测点、阈值、手册章节或历史案例。
+
+                若诊断结果 safety_gate=stop 或 risk_level=critical，第一段必须明确停工/隔离/升级和值班长或安全负责人确认，不得提供复位或继续运行建议。若资料不足，明确输出“资料不足”，列出缺失字段。
+
+                固定输出：
+                ## 结论摘要
+                ## 风险与安全闸门
+                ## 证据清单
+                ## 候选根因与验证方法
+                ## 建议排查步骤
+                ## 工单草稿
+                ## 数据缺口与下一步
+
+                工单草稿至少包含：机组、现象、影响、建议任务、所需资质/安全措施、建议备件、验收条件。所有建议动作默认是只读检查或信息采集，实际处置以有效规程和人工审批为准。
+            - role: user
+              text: |
+                用户问题：{{#sys.query#}}
+                输入告警：{{#start.alarm_payload#}}
+                输入测点：{{#start.telemetry_payload#}}
+                作业上下文：{{#start.work_context#}}
+                输入告警提示：{{#normalize.input_warnings#}}
+
+                规则诊断服务返回：
+                {{#diagnose.body#}}
+
+                知识库检索结果：
+                {{#retrieve.result#}}
+          variables: []
+          context:
+            enabled: true
+            variable_selector: ["retrieve", "result"]
+          vision:
+            enabled: false
+          memory:
+            query_prompt_template: "{{#sys.query#}}"
+            window:
+              enabled: true
+              size: 6
+      - id: "answer"
+        type: custom
+        position: { x: 1340, y: 300 }
+        positionAbsolute: { x: 1340, y: 300 }
+        width: 244
+        height: 100
+        sourcePosition: right
+        targetPosition: left
+        data:
+          type: answer
+          title: "输出研判报告"
+          desc: "展示检索来源，供现场人员追溯。"
+          answer: "{{#judge.text#}}"
+          variables: []
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.65

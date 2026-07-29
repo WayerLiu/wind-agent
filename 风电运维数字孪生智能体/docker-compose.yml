@@ -1,0 +1,14 @@
+services:
+  wind-ops-twin:
+    build:
+      context: .
+      dockerfile: service/Dockerfile
+    environment:
+      WIND_TWIN_HOST: 0.0.0.0
+      WIND_TWIN_PORT: 8090
+      WIND_TWIN_DB: /app/data/wind_twin.db
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

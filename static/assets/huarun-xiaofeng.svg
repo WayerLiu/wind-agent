@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+  <title id="title">华润小风</title>
+  <desc id="desc">橙白色四叶风轮像素风巡检助手</desc>
+  <style>
+    #rotor { transform-origin: 80px 50px; animation: rotor-spin 4s steps(16,end) infinite; }
+    @keyframes rotor-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #rotor { animation: none; } }
+  </style>
+  <g id="shadow" fill="#ced5d9">
+    <rect x="48" y="166" width="64" height="8"/>
+    <rect x="56" y="162" width="48" height="4"/>
+  </g>
+  <g id="legs" stroke="#82300f" stroke-width="4" fill="#e85b16">
+    <rect x="58" y="143" width="14" height="22"/>
+    <rect x="88" y="143" width="14" height="22"/>
+    <rect x="50" y="161" width="24" height="8"/>
+    <rect x="88" y="161" width="24" height="8"/>
+  </g>
+  <g id="arms" stroke="#82300f" stroke-width="4" fill="#fff8f3">
+    <rect x="25" y="101" width="22" height="12"/>
+    <rect x="113" y="101" width="22" height="12"/>
+    <rect x="19" y="96" width="10" height="20" fill="#e85b16"/>
+    <rect x="131" y="96" width="10" height="20" fill="#e85b16"/>
+  </g>
+  <g id="body">
+    <path d="M48 82H112V99H106V151H54V99H48Z" fill="#fffdfb" stroke="#82300f" stroke-width="4"/>
+    <rect x="58" y="88" width="44" height="9" fill="#e85b16"/>
+    <rect x="65" y="124" width="30" height="8" fill="#ffd3bd"/>
+    <rect x="72" y="132" width="16" height="13" fill="#e85b16"/>
+  </g>
+  <g id="face">
+    <rect x="61" y="103" width="10" height="10" fill="#20262d"/>
+    <rect x="89" y="103" width="10" height="10" fill="#20262d"/>
+    <rect x="64" y="103" width="3" height="3" fill="#ffffff"/>
+    <rect x="92" y="103" width="3" height="3" fill="#ffffff"/>
+    <rect x="71" y="117" width="18" height="5" fill="#bd2c2c"/>
+    <rect x="75" y="117" width="10" height="2" fill="#ffffff"/>
+  </g>
+  <g id="rotor">
+    <g fill="#fffdfb" stroke="#82300f" stroke-width="4">
+      <path d="M75 45V4H85V45Z"/>
+      <path d="M85 45H126V55H85Z"/>
+      <path d="M75 55V96H85V55Z"/>
+      <path d="M75 45H34V55H75Z"/>
+    </g>
+    <g fill="#e85b16">
+      <rect x="76" y="8" width="8" height="22"/>
+      <rect x="100" y="46" width="22" height="8"/>
+      <rect x="76" y="70" width="8" height="22"/>
+      <rect x="38" y="46" width="22" height="8"/>
+    </g>
+    <rect x="68" y="38" width="24" height="24" fill="#fffdfb" stroke="#82300f" stroke-width="4"/>
+    <rect x="75" y="45" width="10" height="10" fill="#e85b16"/>
+  </g>
+</svg>

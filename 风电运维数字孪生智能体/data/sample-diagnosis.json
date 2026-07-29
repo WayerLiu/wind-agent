@@ -1,0 +1,47 @@
+{
+  "turbine_id": "SITE_A-WT-001",
+  "site_id": "SITE_A",
+  "turbine_model": "WT-6.25-海上",
+  "timestamp": "2026-07-25T10:30:00+08:00",
+  "user_query": "齿轮箱油温连续升高并伴随振动告警，是否需要停机检查？",
+  "alarms": [
+    {
+      "code": "GBX_OIL_TEMP_HIGH",
+      "text": "齿轮箱油温高",
+      "severity": "warning",
+      "started_at": "2026-07-25T10:08:00+08:00",
+      "active": true
+    },
+    {
+      "code": "GBX_VIBRATION_HIGH",
+      "text": "齿轮箱振动高",
+      "severity": "alarm",
+      "started_at": "2026-07-25T10:18:00+08:00",
+      "active": true
+    }
+  ],
+  "telemetry": {
+    "gearbox_oil_temp_c": 91.4,
+    "main_bearing_temp_c": 74.2,
+    "gearbox_vibration_rms": 6.2,
+    "wind_speed_mps": 12.4,
+    "ambient_temp_c": 22.1,
+    "power_kw": 5180
+  },
+  "maintenance_history": [
+    {
+      "date": "2026-06-30",
+      "type": "inspection",
+      "summary": "发现冷却风扇滤网上有盐雾和粉尘附着，已清洁"
+    }
+  ],
+  "work_context": {
+    "working_at_height": false,
+    "offshore_transfer": false,
+    "electrical_work": false,
+    "rotating_parts_exposure": true,
+    "weather_window_confirmed": true,
+    "work_permit_confirmed": true,
+    "loto_confirmed": true
+  }
+}

@@ -1,0 +1,87 @@
+/* linkage.css — S2 智能体联动动画页（第二幕）。五层金字塔节点依次亮 + A2A 连线 + 决策弹窗。
+   沿用 platform.css 色板与动效时长（§八）。 */
+
+.linkage-page { position: relative; height: 100%; overflow: hidden; padding: 0; }
+.linkage-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--line-soft);
+}
+.linkage-head h2 { font-size: 17px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.linkage-head h2 svg { width: 18px; height: 18px; color: var(--cyan); }
+.linkage-head .lk-sub { color: var(--muted); font-size: 12px; }
+.linkage-head .lk-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; font-size: 13px; transition: .15s;
+}
+.linkage-head .lk-btn:hover { background: var(--line-soft); border-color: var(--cyan); }
+.linkage-head .lk-btn svg { width: 15px; height: 15px; }
+
+.linkage-stage { position: relative; height: calc(100% - 58px); }
+.linkage-stage svg.lk-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* A2A 连线：点划线流动 */
+.lk-canvas .lk-edge {
+  fill: none; stroke: var(--line); stroke-width: 1.6; stroke-dasharray: 6 6; opacity: .35;
+}
+.lk-canvas .lk-edge.active {
+  stroke: var(--cyan); opacity: .95; stroke-width: 2.2;
+  filter: drop-shadow(0 0 5px var(--cyan)); animation: edgeFlow 1s linear infinite;
+}
+@keyframes edgeFlow { to { stroke-dashoffset: -24; } }
+
+/* 金字塔节点（HTML 绝对定位覆盖在 SVG 上） */
+.lk-node {
+  position: absolute; transform: translate(-50%, -50%); text-align: center; z-index: 4;
+  opacity: .4; transition: opacity .3s, transform .3s;
+}
+.lk-node .ln-badge {
+  width: 66px; height: 66px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center;
+  background: var(--panel-solid); border: 1px solid var(--line); position: relative; transition: .3s;
+}
+.lk-node .ln-badge svg { width: 26px; height: 26px; color: var(--muted); transition: .3s; }
+.lk-node .ln-tier { font-size: 10px; color: var(--dim); letter-spacing: .5px; margin-top: 5px; }
+.lk-node .ln-name { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.lk-node.lit { opacity: 1; }
+.lk-node.lit .ln-badge {
+  border-color: var(--lk-color, var(--cyan)); box-shadow: 0 0 18px var(--lk-color, var(--cyan));
+  background: color-mix(in srgb, var(--lk-color, var(--cyan)) 14%, var(--panel-solid));
+}
+.lk-node.lit .ln-badge svg { color: var(--lk-color, var(--cyan)); }
+.lk-node.lit .ln-name { color: var(--text); }
+.lk-node.lit .ln-badge::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 20px;
+  border: 2px solid var(--lk-color, var(--cyan)); opacity: 0; animation: lkRipple 1.4s ease-out infinite;
+}
+@keyframes lkRipple { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* 预警图标（挂 L1，t=0 出现） */
+.lk-alert-icon {
+  position: absolute; transform: translate(-50%, -50%); z-index: 6; opacity: 0; transition: .3s;
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--red); color: #fff; box-shadow: 0 0 14px var(--red);
+}
+.lk-alert-icon.show { opacity: 1; animation: alertBob 1.2s ease-in-out infinite; }
+.lk-alert-icon svg { width: 17px; height: 17px; }
+@keyframes alertBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -62%); } }
+
+/* 决策弹窗 */
+.lk-popup {
+  position: absolute; z-index: 8; width: 210px; transform: translate(-50%, -118%);
+  background: rgba(6, 18, 32, .96); border: 1px solid var(--line); border-top: 3px solid var(--lk-color, var(--cyan));
+  border-radius: 10px; padding: 9px 11px; box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none; transition: .2s;
+}
+.lk-popup.show { opacity: 1; transform: translate(-50%, -108%); }
+.lk-popup h6 { font-size: 12px; margin: 0 0 4px; color: var(--lk-color, var(--cyan)); display: flex; align-items: center; gap: 5px; }
+.lk-popup h6 svg { width: 13px; height: 13px; }
+.lk-popup p { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.55; }
+.lk-popup .lk-tag { display: inline-block; margin-top: 5px; font-size: 10px; color: var(--cyan); border: 1px solid var(--line-soft); border-radius: 5px; padding: 1px 6px; }
+
+/* 阶段进度条 */
+.lk-timeline {
+  position: absolute; left: 20px; bottom: 16px; right: 20px; z-index: 5;
+  display: flex; gap: 6px; align-items: center;
+}
+.lk-timeline .lt-step { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
+.lk-timeline .lt-step.done { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.lk-timeline .lt-label { font-size: 10px; color: var(--dim); white-space: nowrap; }
